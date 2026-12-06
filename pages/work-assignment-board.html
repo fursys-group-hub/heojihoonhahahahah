@@ -1,0 +1,823 @@
+<title>업무분장 안내판</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+  /* iloom brand palette — Modern Warm Minimalism, light-only per brand guide */
+  :root{
+    --canvas:#F8F8F8;
+    --bg:#FFFFFF;
+    --surface:#F8F8F8;
+    --surface-2:#F1F1F1;
+    --ink:#333333;
+    --ink-soft:#555555;
+    --ink-faint:#8A8A8A;
+    --line:#E5E5E5;
+    --line-strong:#D6D6D6;
+    --iloom:#C80A1E;
+    --iloom-soft:#C80A1E12;
+    --iloom-soft2:#C80A1E1F;
+    --letus:#1A5FA6;
+    --letus-soft:#1A5FA612;
+    --letus-soft2:#1A5FA61F;
+    --warn:#A3432A;
+    --warn-soft:#A3432A14;
+    --shadow: 0 1.2mm 3mm rgba(0,0,0,0.08);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:8mm 4mm;
+  }
+
+  .sheet{
+    width:297mm;
+    min-height:210mm;
+    background:var(--bg);
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    padding:6mm 8mm 4.5mm;
+    position:relative;
+  }
+
+  /* header */
+  .head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    border-bottom:0.6mm solid var(--ink);
+    padding-bottom:1.2mm;
+    margin-bottom:2mm;
+    flex-shrink:0;
+  }
+  .head h1{
+    margin:0;
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:800;
+    font-size:4.4mm;
+    letter-spacing:-0.01em;
+    text-wrap:balance;
+    line-height:1;
+  }
+  .head .sub{
+    margin-top:0.9mm;
+    font-size:2.3mm;
+    color:var(--ink-soft);
+    letter-spacing:0.01em;
+  }
+  .head .meta{
+    text-align:right;
+    font-size:2.15mm;
+    color:var(--ink-faint);
+    line-height:1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  .head .meta b{ color:var(--ink-soft); font-weight:600; }
+
+  /* two-column body: 일룸+AS on the left, 레터스 tag + 시공(full height) on the right */
+  .grid{
+    flex:1;
+    display:grid;
+    grid-template-columns:44mm 1fr;
+    gap:5.5mm;
+    min-height:0;
+  }
+  .left-col{
+    display:flex;
+    flex-direction:column;
+    gap:2.4mm;
+    min-height:0;
+  }
+  .right-col{
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+
+  .company-tag{
+    display:flex;
+    align-items:baseline;
+    gap:2mm;
+    margin-bottom:1.8mm;
+  }
+  .company-tag .dot{
+    width:3mm; height:3mm;
+    border-radius:50%;
+    flex-shrink:0;
+    align-self:center;
+  }
+  .is-iloom .dot{ background:var(--iloom); }
+  .is-letus .dot{ background:var(--letus); }
+  .company-tag .name{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:800;
+    font-size:4mm;
+    letter-spacing:-0.01em;
+  }
+  .is-iloom .name{ color:var(--iloom); }
+  .is-letus .name{ color:var(--letus); }
+  .company-tag .role{
+    font-size:2mm;
+    color:var(--ink-faint);
+    border-left:0.3mm solid var(--line-strong);
+    padding-left:2mm;
+  }
+
+  /* 일룸 : compact contact card, top of the left column */
+  .iloom-box{ flex-shrink:0; }
+  .iloom-card{
+    background:var(--surface);
+    border:0.25mm solid var(--line);
+    border-left:0.9mm solid var(--iloom);
+    border-radius:0 1.6mm 1.6mm 0;
+    overflow:hidden;
+  }
+  .iloom-card .hd{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:2.05mm;
+    letter-spacing:0.01em;
+    color:var(--iloom);
+    padding:2mm 2.4mm 1.4mm;
+    white-space:nowrap;
+  }
+  .iloom-row-wrap{
+    border-top:0.2mm solid var(--line);
+  }
+  .iloom-row-wrap:first-child{ border-top:none; }
+  .iloom-row{
+    padding:1.6mm 2.4mm;
+    cursor:pointer;
+    user-select:none;
+  }
+  .iloom-row:hover, .iloom-row.open{ background:var(--iloom-soft); }
+  .iloom-row .q{ font-size:2.4mm; color:var(--ink); line-height:1.25; }
+  .iloom-row .a{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:2.3mm;
+    color:var(--iloom);
+    margin-top:0.4mm;
+    text-decoration:underline dotted var(--iloom-soft2);
+    text-underline-offset:0.4mm;
+  }
+
+  /* 레터스 top: tag + 반품문의 mini-card, sits above the 시공 box in the right column */
+  .letus-top{ flex-shrink:0; margin-bottom:2.2mm; }
+  .mini-card{
+    background:var(--surface);
+    border:0.25mm solid var(--line);
+    border-radius:1.6mm;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:2mm 4mm;
+    gap:3mm;
+  }
+  .mini-card .q{ font-size:3.1mm; line-height:1.3; }
+  .mini-card .q .hint{ display:block; font-size:2.3mm; color:var(--ink-faint); margin-top:0.3mm; }
+  .mini-card .a{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:3.1mm;
+    color:var(--letus);
+    white-space:nowrap;
+  }
+
+  /* 시공 fills all remaining height of the right column — nothing else competes for it */
+  .letus-main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+
+  /* generic boxed section (시공 / AS) */
+  .box{
+    background:var(--surface);
+    border:0.25mm solid var(--line);
+    border-radius:1.6mm;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    overflow:hidden;
+  }
+  .box-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:3mm;
+    padding:1.6mm 4mm;
+    background:var(--letus);
+    color:var(--surface);
+    flex-shrink:0;
+  }
+  .box-head .t{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:3.1mm;
+    letter-spacing:0.03em;
+  }
+  .box-head .n{
+    font-size:2.3mm;
+    opacity:0.92;
+    text-align:right;
+  }
+
+  .legend{
+    display:flex;
+    align-items:center;
+    gap:3mm;
+    padding:1.4mm 4mm 1mm;
+    font-size:2.1mm;
+    color:var(--ink-faint);
+    flex-shrink:0;
+  }
+  .legend .days{ transform:scale(0.95); transform-origin:left center; }
+
+  /* team labels above each table — 사업1팀 / 사업2팀 */
+  .team-tag-wrap{ margin-bottom:1mm; }
+  .team-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:1.4mm;
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:2.3mm;
+    letter-spacing:0.02em;
+    color:var(--letus);
+    background:var(--letus-soft);
+    border:0.2mm solid var(--letus-soft2);
+    border-radius:0.9mm;
+    padding:0.9mm 2.4mm;
+    cursor:pointer;
+    user-select:none;
+  }
+  .team-tag:hover, .team-tag.open{ background:var(--letus-soft2); }
+  .team-tag b{ font-size:2.6mm; }
+
+  /* chevron affordance, shared by iloom-row and team-tag triggers */
+  .chev{
+    display:inline-block;
+    width:0; height:0;
+    border-left:1.1mm solid transparent;
+    border-right:1.1mm solid transparent;
+    border-top:1.3mm solid currentColor;
+    margin-left:1.4mm;
+    vertical-align:middle;
+    opacity:0.6;
+    transition:transform .2s ease;
+  }
+  .iloom-row.open .a .chev, .team-tag.open .chev{ transform:rotate(180deg); }
+
+  /* inline accordion panel — animated via grid-template-rows (0fr <-> 1fr) */
+  .roster-panel{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .22s ease;
+  }
+  .roster-panel.open{ grid-template-rows:1fr; }
+  .roster-panel-inner{ overflow:hidden; }
+  .roster-panel-content{
+    background:var(--surface-2);
+    border:0.2mm solid var(--line);
+    border-radius:1.2mm;
+    padding:1.6mm 2.2mm;
+    margin:0 2.4mm 1.8mm;
+  }
+  .team-tag-wrap .roster-panel-content{ margin:0 0 1.8mm; }
+  .rp-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:2mm;
+    padding-bottom:1mm;
+    margin-bottom:1mm;
+    border-bottom:0.2mm solid var(--line-strong);
+  }
+  .rp-head .rp-title{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:2.4mm;
+    color:var(--ink);
+  }
+  .rp-head .rp-count{ font-size:2mm; color:var(--ink-faint); white-space:nowrap; }
+  .rp-row{
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:1.6mm;
+    padding:0.9mm 0;
+  }
+  .rp-row + .rp-row{ border-top:0.15mm solid var(--line); }
+  .rp-row .tag{
+    font-size:1.85mm;
+    font-weight:700;
+    color:var(--iloom);
+    background:var(--iloom-soft);
+    border-radius:0.8mm;
+    padding:0.2mm 1mm;
+    flex-shrink:0;
+  }
+  .rp-row .nm{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:2.3mm;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .rp-row .rl{ font-size:2.05mm; color:var(--ink-soft); line-height:1.4; }
+  .rp-note{
+    margin-top:1mm;
+    padding-top:1mm;
+    border-top:0.2mm solid var(--line-strong);
+    font-size:1.95mm;
+    color:var(--ink-faint);
+  }
+
+  .days{ display:flex; gap:0.4mm; }
+  .days .d{
+    width:3.3mm; height:3.3mm;
+    border-radius:0.6mm;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.95mm;
+    font-weight:600;
+    color:var(--ink-faint);
+    background:var(--surface-2);
+    border:0.15mm solid var(--line);
+    flex-shrink:0;
+  }
+  .days .d.on{
+    background:var(--letus);
+    color:var(--surface);
+    border-color:var(--letus);
+    font-weight:700;
+  }
+  /* 시공 table */
+  .tables{
+    flex:1;
+    display:flex;
+    gap:4mm;
+    padding:0 4mm 1.6mm;
+    min-height:0;
+  }
+  .table-col{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .inst-table{
+    border-collapse:collapse;
+    width:100%;
+    table-layout:fixed;
+    font-size:2.35mm;
+    line-height:1.25;
+  }
+  .inst-table col.c-center{ width:15mm; }
+  .inst-table col.c-prov{ width:9.5mm; }
+  .inst-table col.c-area{ width:auto; }
+  .inst-table col.c-day{ width:25mm; }
+
+  .inst-table th{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:2mm;
+    letter-spacing:0.02em;
+    color:var(--ink-faint);
+    text-align:left;
+    padding:0.4mm 1.2mm;
+    border-bottom:0.3mm solid var(--line-strong);
+  }
+  .inst-table td{
+    padding:0.5mm 1.2mm;
+    border-bottom:0.15mm solid var(--line);
+    vertical-align:middle;
+  }
+  .inst-table td.center-cell{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:2.45mm;
+    color:var(--letus);
+    vertical-align:top;
+    padding-top:0.9mm;
+    border-right:0.2mm solid var(--line);
+  }
+  .inst-table td.prov-cell{
+    color:var(--ink-soft);
+    font-weight:600;
+    vertical-align:top;
+    padding-top:0.9mm;
+    border-right:0.2mm solid var(--line);
+  }
+  .inst-table td.area-cell{ color:var(--ink); }
+  .inst-table td.area-cell .note{
+    display:block;
+    font-size:1.95mm;
+    color:var(--ink-faint);
+    margin-top:0.2mm;
+  }
+
+  /* AS section — vertical list, 3 people only, P-shops only; sits under 일룸 in the left column */
+  .as-list{
+    display:flex;
+    flex-direction:column;
+  }
+  .as-col{
+    padding:2mm 2.8mm;
+    border-top:0.2mm solid var(--line);
+    display:flex;
+    flex-direction:column;
+    gap:0.9mm;
+  }
+  .as-col:first-child{ border-top:none; }
+  .as-col .who{
+    display:flex;
+    align-items:baseline;
+    gap:1.8mm;
+    flex-shrink:0;
+  }
+  .as-col .who .nm{
+    font-family:'Montserrat','Noto Sans KR',sans-serif;
+    font-weight:700;
+    font-size:2.9mm;
+    color:var(--letus);
+  }
+  .as-col .who .ext{
+    font-size:2.9mm;
+    font-weight:600;
+    color:var(--ink-soft);
+    font-variant-numeric:tabular-nums;
+  }
+  .as-col .grp{
+    font-size:2.3mm;
+    line-height:1.4;
+    color:var(--ink);
+  }
+  .as-col .grp b{ color:var(--ink-soft); font-weight:700; }
+  .as-col .note-p{
+    font-size:1.85mm;
+    color:var(--ink-faint);
+    line-height:1.6;
+  }
+  .as-col .note-p b{ color:var(--ink-soft); font-weight:700; }
+
+  .footer{
+    margin-top:1.6mm;
+    padding-top:1.2mm;
+    border-top:0.25mm solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    font-size:2.1mm;
+    color:var(--ink-faint);
+    flex-shrink:0;
+  }
+  .footer .legend2{ display:flex; gap:5mm; }
+  .footer .legend2 span{ display:flex; align-items:center; gap:1.6mm; }
+  .footer .legend2 i{ width:2.1mm; height:2.1mm; border-radius:50%; display:inline-block; }
+  .footer .legend2 .i-iloom{ background:var(--iloom); }
+  .footer .legend2 .i-letus{ background:var(--letus); }
+
+  @media print{
+    @page{ size:297mm 210mm; margin:0; }
+    body{ padding:0; background:var(--bg); }
+    .sheet{ box-shadow:none; height:210mm; overflow:hidden; }
+    .roster-panel{ grid-template-rows:0fr !important; }
+  }
+
+  @media (max-width: 900px){
+    body{ padding:4mm; }
+    .sheet{ width:100%; padding:5mm 5mm 4mm; }
+    .head h1{ font-size:6.2mm; }
+    .grid{ grid-template-columns:1fr; }
+    .tables{ flex-direction:column; }
+  }
+</style>
+
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <h1>업무분장 안내판</h1>
+      <div class="sub">문의가 들어왔을 때 어디로 연락해야 하는지, 일룸 시공 일정·AS 담당자까지 한 번에</div>
+    </div>
+    <div class="meta">
+      <div><b>대상</b> &nbsp;매장 전 직원 (신입 포함)</div>
+      <div><b>시공 기준</b> &nbsp;난시공 요일제 현황 최종본 · <b>AS 기준</b> &nbsp;2026-05-11</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="left-col">
+    <div class="iloom-box">
+      <div class="company-tag is-iloom">
+        <span class="dot"></span>
+        <span class="name">일룸</span>
+      </div>
+      <div class="iloom-card">
+        <div class="hd">직접 해결하기 어려운 문의는 바로 연결 — 팀명을 눌러보세요</div>
+
+        <div class="iloom-row-wrap">
+          <div class="iloom-row" data-team="kidsplan">
+            <div class="q">키즈 스터디 제품</div>
+            <div class="a">키즈스터디기획팀<span class="chev" aria-hidden="true"></span></div>
+          </div>
+          <div class="roster-panel" data-panel="kidsplan"><div class="roster-panel-inner"><div class="roster-panel-content"></div></div></div>
+        </div>
+
+        <div class="iloom-row-wrap">
+          <div class="iloom-row" data-team="living">
+            <div class="q">리빙 · 다이닝 제품</div>
+            <div class="a">리빙상품기획팀<span class="chev" aria-hidden="true"></span></div>
+          </div>
+          <div class="roster-panel" data-panel="living"><div class="roster-panel-inner"><div class="roster-panel-content"></div></div></div>
+        </div>
+
+        <div class="iloom-row-wrap">
+          <div class="iloom-row" data-team="lab">
+            <div class="q">구형 제품 호환성</div>
+            <div class="a">연구소<span class="chev" aria-hidden="true"></span></div>
+          </div>
+          <div class="roster-panel" data-panel="lab"><div class="roster-panel-inner"><div class="roster-panel-content"></div></div></div>
+        </div>
+
+        <div class="iloom-row-wrap">
+          <div class="iloom-row" data-team="retail">
+            <div class="q">포인트 · 이벤트</div>
+            <div class="a">리테일그로스팀<span class="chev" aria-hidden="true"></span></div>
+          </div>
+          <div class="roster-panel" data-panel="retail"><div class="roster-panel-inner"><div class="roster-panel-content"></div></div></div>
+        </div>
+
+        <div class="iloom-row-wrap">
+          <div class="iloom-row" data-team="scm">
+            <div class="q">재고 · 미출 · 장납</div>
+            <div class="a">SCM<span class="chev" aria-hidden="true"></span></div>
+          </div>
+          <div class="roster-panel" data-panel="scm"><div class="roster-panel-inner"><div class="roster-panel-content"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" style="flex:1">
+      <div class="box-head">
+        <div class="t">AS — 담당 P샵</div>
+      </div>
+      <div class="as-list">
+        <div class="as-col">
+          <div class="who"><span class="nm">최향화</span><span class="ext">내선 9009</span></div>
+          <div class="grp"><b>양지(7)</b> 송파P, 논현P, 마포서대문P, 노원P, 수원광교P, 용산P, 강동아이파크P</div>
+        </div>
+        <div class="as-col">
+          <div class="who"><span class="nm">임수영</span><span class="ext">내선 9033</span></div>
+          <div class="grp"><b>대전(1)</b> 대전둔산P</div>
+          <div class="grp"><b>대구(1)</b> 대구P</div>
+          <div class="grp"><b>양지(1)</b> 분당서현P</div>
+        </div>
+        <div class="as-col">
+          <div class="who"><span class="nm">윤정희</span><span class="ext">내선 9040</span></div>
+          <div class="grp"><b>부산(1)</b> 부산센텀P</div>
+        </div>
+        <div class="as-col">
+          <div class="note-p">P샵 외 매장은 생략 — 전체 목록은 매니저에게 문의<br>통화 연결이 어려우면 <b>조용훈 리더 010-8907-4616</b></div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="right-col">
+    <div class="letus-top">
+      <div class="company-tag is-letus">
+        <span class="dot"></span>
+        <span class="name">레터스</span>
+        <span class="role">시공 · 물류 · AS 전담 — 일룸의 시공·AS 문의는 전부 여기로</span>
+      </div>
+      <div class="mini-card">
+        <div class="q">반품 문의<span class="hint">물류사업 1·2팀 / 물류협력사(하진, 박이수)</span></div>
+        <div class="a">물류사업팀</div>
+      </div>
+    </div>
+
+    <div class="box" style="flex:1">
+      <div class="box-head">
+        <div class="t">일룸 시공 (라스트마일팀) — 센터·지역별 요일</div>
+        <div class="n">사업1팀 — 양지센터 · 사업2팀 — 대전·대구·부산·광주센터</div>
+      </div>
+      <div class="legend">
+        <span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">금</i></span>
+        <span>= 표시된 요일에 설치 가능 · 팀명을 누르면 담당자 펼쳐짐</span>
+      </div>
+
+      <div class="tables">
+        <div class="table-col">
+          <div class="team-tag-wrap">
+            <div class="team-tag" data-team="lm1"><b>사업1팀</b> 담당<span class="chev" aria-hidden="true"></span></div>
+            <div class="roster-panel" data-panel="lm1"><div class="roster-panel-inner"><div class="roster-panel-content"></div></div></div>
+          </div>
+          <table class="inst-table">
+            <colgroup><col class="c-center"><col class="c-prov"><col class="c-area"><col class="c-day"></colgroup>
+            <thead><tr><th>센터</th><th>시/도</th><th>지역(시/군/구)</th><th>요일</th></tr></thead>
+            <tbody>
+              <tr><td class="center-cell" rowspan="19">양지센터</td><td class="prov-cell" rowspan="10">경기</td><td class="area-cell">동두천 · 연천 · 포천</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">가평</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">양평</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">김포(읍:통진·양촌 / 면:하성·대곶·월곶), 안산(대부도: 대부북동·대부남동·대부동동·대부동)</td><td class="day-cell"><span class="days"><i class="d on">화</i></span></td></tr>
+              <tr><td class="area-cell">화성(읍:봉담·우정·향남·남양 / 면:매송·비봉·마도·송산·서신·팔탄·장안·양감·정남), 송산동</td><td class="day-cell"><span class="days"><i class="d on">화</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">파주(읍:조리·문산·법원 / 면:광탄·월롱·탄현·파평)</td><td class="day-cell"><span class="days"><i class="d on">목</i></span></td></tr>
+              <tr><td class="area-cell">오산</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">토</i></span></td></tr>
+              <tr><td class="area-cell">평택(읍:안중·포승·청북 / 면:현덕·오성)</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">이천</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">여주</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">금</i></span></td></tr>
+
+              <tr><td class="prov-cell" rowspan="3">인천</td><td class="area-cell">인천(영종도: 을왕동·덕교동·남북동·용유동·운서동·운남동·중산동·운북동·무의동)</td><td class="day-cell"><span class="days"><i class="d on">수</i></span></td></tr>
+              <tr><td class="area-cell">강화도(양사면·송해면·하점면·내가면·선원면·양동면·길상면·화도면·불은면·강화읍·교동면·삼산면·서도면)</td><td class="day-cell"><span class="days"><i class="d on">화</i></span></td></tr>
+              <tr><td class="area-cell">영흥도(영흥면) · 옹진<span class="note">섬은 관리자 협의 후 진행</span></td><td class="day-cell"><span class="days"><i class="d on">화</i></span></td></tr>
+
+              <tr><td class="prov-cell" rowspan="5">강원</td><td class="area-cell">춘천</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">목</i><i class="d on">금</i><i class="d on">토</i></span></td></tr>
+              <tr><td class="area-cell">홍천</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">원주</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">목</i><i class="d on">금</i><i class="d on">토</i></span></td></tr>
+              <tr><td class="area-cell">횡성(읍·둔내면)</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">철원·화천·양구·인제 / 고성·속초·양양·강릉 / 평창·영월·정선·동해 / 태백·삼척</td><td class="day-cell"><span class="days"><i class="d on">화</i><i class="d on">목</i></span></td></tr>
+
+              <tr><td class="prov-cell">충북</td><td class="area-cell">진천·음성, 충주, 제천·단양</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">금</i></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-col">
+          <div class="team-tag-wrap">
+            <div class="team-tag" data-team="lm2"><b>사업2팀</b> 담당<span class="chev" aria-hidden="true"></span></div>
+            <div class="roster-panel" data-panel="lm2"><div class="roster-panel-inner"><div class="roster-panel-content"></div></div></div>
+          </div>
+          <table class="inst-table">
+            <colgroup><col class="c-center"><col class="c-prov"><col class="c-area"><col class="c-day"></colgroup>
+            <thead><tr><th>센터</th><th>시/도</th><th>지역(시/군/구)</th><th>요일</th></tr></thead>
+            <tbody>
+              <tr><td class="center-cell" rowspan="4">대전센터</td><td class="prov-cell">충남/충북</td><td class="area-cell">금산·괴산·무주·보은·영동·옥천·예산·증평·홍성</td><td class="day-cell"><span class="days"><i class="d on">화</i><i class="d on">목</i><i class="d on">토</i></span></td></tr>
+              <tr><td class="prov-cell" rowspan="3">충남</td><td class="area-cell">서산(대산읍)</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">화</i><i class="d on">수</i><i class="d on">목</i><i class="d on">금</i><i class="d on">토</i></span></td></tr>
+              <tr><td class="area-cell">태안</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">공주·계룡·논산·보령·부여·청양</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">금</i><i class="d on">토</i></span></td></tr>
+
+              <tr><td class="center-cell" rowspan="7">대구센터</td><td class="prov-cell" rowspan="7">경북</td><td class="area-cell">안동</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">목</i><i class="d on">토</i></span></td></tr>
+              <tr><td class="area-cell">영천</td><td class="day-cell"><span class="days"><i class="d on">화</i><i class="d on">목</i><i class="d on">토</i></span></td></tr>
+              <tr><td class="area-cell">영주·예천</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">토</i></span></td></tr>
+              <tr><td class="area-cell">상주·문경</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">봉화</td><td class="day-cell"><span class="days"><i class="d on">수</i></span></td></tr>
+              <tr><td class="area-cell">청송·영양·의성·군위·울진·영덕·그외 섬지역(울릉도)</td><td class="day-cell"><span class="days"><i class="d on">목</i></span></td></tr>
+              <tr><td class="area-cell">청도·고령·가창·성주</td><td class="day-cell"><span class="days"><i class="d on">월</i></span></td></tr>
+
+              <tr><td class="center-cell" rowspan="7">부산센터<br>(경남·울산·전남)</td><td class="prov-cell" rowspan="6">경남</td><td class="area-cell">양산2(주남동·삼호동·소주동·주진동·평산동·용당동·명동·덕계동·매곡동·하북면·상북면)</td><td class="day-cell"><span class="days"><i class="d on">금</i></span></td></tr>
+              <tr><td class="area-cell">함안·의령</td><td class="day-cell"><span class="days"><i class="d on">화</i><i class="d on">목</i></span></td></tr>
+              <tr><td class="area-cell">합천·거창</td><td class="day-cell"><span class="days"><i class="d on">화</i></span></td></tr>
+              <tr><td class="area-cell">함양·산청·밀양·창녕</td><td class="day-cell"><span class="days"><i class="d on">수</i></span></td></tr>
+              <tr><td class="area-cell">고성</td><td class="day-cell"><span class="days"><i class="d on">목</i></span></td></tr>
+              <tr><td class="area-cell">하동·남해</td><td class="day-cell"><span class="days"><i class="d on">수</i></span></td></tr>
+              <tr><td class="prov-cell">전남</td><td class="area-cell">고흥</td><td class="day-cell"><span class="days"><i class="d on">월</i></span></td></tr>
+
+              <tr><td class="center-cell" rowspan="8">광주센터<br>(전북)</td><td class="prov-cell" rowspan="4">전남</td><td class="area-cell">강진·보성·완도·장흥</td><td class="day-cell"><span class="days"><i class="d on">월</i></span></td></tr>
+              <tr><td class="area-cell">영암·해남·진도</td><td class="day-cell"><span class="days"><i class="d on">수</i></span></td></tr>
+              <tr><td class="area-cell">신안</td><td class="day-cell"><span class="days"><i class="d on">화</i></span></td></tr>
+              <tr><td class="area-cell">무안·목포·함평·영암(삼호읍)</td><td class="day-cell"><span class="days"><i class="d on">화</i><i class="d on">목</i><i class="d on">금</i></span></td></tr>
+              <tr><td class="prov-cell">전북</td><td class="area-cell">익산</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i><i class="d on">금</i><i class="d on">토</i></span></td></tr>
+              <tr><td class="prov-cell" rowspan="2">전북/전남</td><td class="area-cell">담양·장성·장수·진안</td><td class="day-cell"><span class="days"><i class="d on">화</i><i class="d on">목</i></span></td></tr>
+              <tr><td class="area-cell">곡성·구례·영광·김제·부안·고창·정읍·남원·임실·순창</td><td class="day-cell"><span class="days"><i class="d on">월</i><i class="d on">수</i></span></td></tr>
+              <tr><td class="prov-cell">전북/충남</td><td class="area-cell">군산·서천</td><td class="day-cell"><span class="days"><i class="d on">화</i><i class="d on">목</i><i class="d on">토</i></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="legend2">
+      <span><i class="i-iloom"></i>일룸 — 제품 기획 · 포인트 · 재고</span>
+      <span><i class="i-letus"></i>레터스 — 일룸 시공(사업1·2팀) · 물류 · AS</span>
+    </div>
+    <div>시공·AS 배정은 변경될 수 있어요 · 분류가 애매한 건은 매니저에게 먼저 확인</div>
+  </div>
+
+</div>
+
+<script>
+  var TEAMS = {
+    kidsplan: { title:"키즈스터디기획팀", count:7, note:"", members:[
+      {name:"황민영", role:"시디즈 상품기획 & 브랜드관리", tag:"팀장"},
+      {name:"김선우", role:"일룸 시스템 서비스 개발"},
+      {name:"김소현", role:"스터디"},
+      {name:"백수연", role:"상품기획"},
+      {name:"오채원", role:"휴직(2026.04.09 ~ 2026.12.08)"},
+      {name:"이서윤", role:"마케팅"},
+      {name:"채혜주", role:"키즈 상품기획"}
+    ]},
+    living: { title:"리빙사업팀", count:7, note:"휴직 2명 제외", members:[
+      {name:"한병화", role:"리빙 관련 사업 전반", tag:"팀장"},
+      {name:"김나희", role:"휴직(2026.09.28 ~ 2026.12.26), 휴직예정(2026.12.27 ~ 2027.12.26)"},
+      {name:"김수지", role:"상품기획 | 옷장·붙박이장·드레스룸"},
+      {name:"박상그레", role:"-"},
+      {name:"안태경", role:"사업부 채산 / LSA인사관리(제도/급여/근태)"},
+      {name:"이선혜", role:"침실, 매트리스, 서재 카테고리"},
+      {name:"이세현", role:"다이닝 / 주방 / 펫 상품 기획"}
+    ]},
+    lab: { title:"연구소 (키즈스터디디자인팀)", count:6, note:"", members:[
+      {name:"김예지", role:"제품개발", tag:"팀장"},
+      {name:"심지운", role:"휴직(2026.10.10 ~ 2027.01.07), 휴직예정(2027.01.08 ~ 2027.12.31)", tag:"팀장"},
+      {name:"김다정", role:"제품 개발(스터디)"},
+      {name:"김예림", role:"키즈 제품"},
+      {name:"류제선", role:"제품개발(스터디)"},
+      {name:"선다영", role:"제품개발(스터디)"}
+    ]},
+    retail: { title:"리테일그로스팀", count:15, note:"1명 확인 중", members:[
+      {name:"권윤희", role:"일룸 온라인", tag:"팀장"},
+      {name:"이승욱", role:"일룸 유통사업부 총괄", tag:"팀장"},
+      {name:"김지수", role:"대전사업소(대전중청), 광주사업소(광산,봉선,빛고을,순천,제주) 영업담당"},
+      {name:"민재윤", role:"온·오프라인 교육 컨텐츠 기획 및 운영, LSA 인사제도 기획, LSA 채용 및 운영"},
+      {name:"서다솜", role:"일룸 B5 대리점(인천중앙2, 인천검단, 김포5, 의정부8, 롯데구리, 롯데인산2, 순천3, 완주3, 덕진2, 중학산4, 전고2, 송도5)"},
+      {name:"송소담", role:"직영 매장 관리(강동아이파크, 노원, 센텀) / 환경 정비 및 세천물류/직영 입주, 베베 공약 / 일룸 입점원 구매 담당"},
+      {name:"윤관중", role:"일룸 프리미엄상 논현,분당서현,대구 영업담당, 일룸 고차판매"},
+      {name:"이광호", role:"서울사업소 / 경기사업소(고양) / 대구사업소 대리점 담당"},
+      {name:"이서연", role:"일룸 영업전문직(LSA) 인사관리(채용/도급/평가) & 직영 매장 담당(송파/용산/마포)"},
+      {name:"이선애", role:"오프라인 영업 지원(정산)"},
+      {name:"정성호", role:"부산사업소 담당(거제,김해,롯데광복,롯데동부산,마산,양산,연제율산,진주,창원,하단)"},
+      {name:"조성진", role:"파트너 채널(위탁점) 관리"},
+      {name:"조아라", role:"대전둔산/수완공교 컨택티브"},
+      {name:"채선경", role:"일룸 대리점 영업관리(경기남부)"}
+    ]},
+    scm: { title:"SCM", count:3, note:"", members:[
+      {name:"공창호", role:"일룸SCM", tag:"팀장"},
+      {name:"김원석", role:"일룸 운영품목 수급관리"},
+      {name:"최낙원", role:"일룸SCM"}
+    ]},
+    lm1: { title:"라스트마일사업1팀", count:9, note:"B2C, 양지", members:[
+      {name:"이범준", role:"물류사업부 총괄", tag:"팀장"},
+      {name:"조신혜", role:"라스트마일사업1팀", tag:"팀장"},
+      {name:"김성환", role:"물류"},
+      {name:"김재언", role:"일룸PART(일룸) 시공관리(양지센터)"},
+      {name:"백지은", role:"휴직(2026.12.01 ~ 2027.02.28), 휴직예정(2027.03.01 ~ 2028.02.29)"},
+      {name:"이원우", role:"데스커PART 시공관리(양지센터)"},
+      {name:"정유선", role:"라스트마일 서비스 기획 / 슬로우베드 시공관리"},
+      {name:"허환", role:"시공 서비스/정책 기획"},
+      {name:"홍세미", role:"알로소 시공관리"}
+    ]},
+    lm2: { title:"라스트마일사업2팀", count:17, note:"B2B, 지방", members:[
+      {name:"이범준", role:"물류사업부 총괄", tag:"팀장"},
+      {name:"이상율", role:"B2B라스트마일사업_퍼시스(전국), 지방센터(통합), 풀필먼트전담", tag:"팀장"},
+      {name:"강태훈", role:"대전센터 시공/AS관리"},
+      {name:"고현진", role:"퍼시스 시공관리(양지센터)"},
+      {name:"김건희", role:"풀필먼트 운영"},
+      {name:"김명훈", role:"광주 전북 시공 AS 관리"},
+      {name:"김무준", role:"대구센터 시공관리"},
+      {name:"김성연", role:"대전센터 시공관리"},
+      {name:"김승겸", role:"부산 시공/AS 관리"},
+      {name:"독고경만", role:"풀필먼트운영"},
+      {name:"박진우", role:"부산센터 시공관리"},
+      {name:"오준성", role:"광주센터 시공관리"},
+      {name:"전정태", role:"경인 B2B 소액/현장 시공 관리"},
+      {name:"주영선", role:"3PL"},
+      {name:"진정원", role:"대구센터 관리"},
+      {name:"최이진", role:"부산센터 시공/AS관리"},
+      {name:"황민호", role:"휴직(2026.03.03 ~ 2027.03.02)"}
+    ]}
+  };
+
+  Object.keys(TEAMS).forEach(function(key){
+    var content = document.querySelector('.roster-panel[data-panel="' + key + '"] .roster-panel-content');
+    if(!content) return;
+    var team = TEAMS[key];
+    var rowsHtml = team.members.map(function(m){
+      return '<div class="rp-row">' +
+        (m.tag ? '<span class="tag">' + m.tag + '</span>' : '') +
+        '<span class="nm">' + m.name + '</span>' +
+        '<span class="rl">' + m.role + '</span>' +
+      '</div>';
+    }).join('');
+    content.innerHTML =
+      '<div class="rp-head"><span class="rp-title">' + team.title + '</span><span class="rp-count">총 ' + team.count + '명</span></div>' +
+      '<div class="rp-rows">' + rowsHtml + '</div>' +
+      (team.note ? '<div class="rp-note">' + team.note + '</div>' : '');
+  });
+
+  document.querySelectorAll('[data-team]').forEach(function(trigger){
+    var key = trigger.getAttribute('data-team');
+    var panel = document.querySelector('.roster-panel[data-panel="' + key + '"]');
+    if(!panel) return;
+    trigger.setAttribute('role', 'button');
+    trigger.setAttribute('tabindex', '0');
+    trigger.setAttribute('aria-expanded', 'false');
+    function toggle(){
+      var isOpen = trigger.classList.toggle('open');
+      panel.classList.toggle('open', isOpen);
+      trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+    trigger.addEventListener('click', toggle);
+    trigger.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); }
+    });
+  });
+</script>
